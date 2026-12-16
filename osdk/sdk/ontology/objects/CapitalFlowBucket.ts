@@ -1,11 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RotationPair } from './RotationPair.js';
-import type { RegimeObservation } from './RegimeObservation.js';
-import type { NetworkPost } from './NetworkPost.js';
 import type { FlowGraphEdge } from './FlowGraphEdge.js';
 import type { StockPyramid } from './StockPyramid.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -22,25 +21,27 @@ import type {
 export namespace CapitalFlowBucket {
   export type PropertyKeys =
     | 'assetClass'
-    | 'bucketCode'
+    | 'bucketLabel'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'inflowConcentration'
-    | 'lastObservedAt'
+    | 'isCrowded'
     | 'netFlowAmount'
-    | 'region'
+    | 'ontologyVerificationState'
+    | 'regionCode'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly flowGraphEdges: $SingleLinkAccessor<FlowGraphEdge>;
-    readonly networkPosts: $SingleLinkAccessor<NetworkPost>;
-    readonly regimeObservations: $SingleLinkAccessor<RegimeObservation>;
-    readonly rotationPairs: RotationPair.ObjectSet;
-    readonly stockPyramids: $SingleLinkAccessor<StockPyramid>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly outflowEdges: FlowGraphEdge.ObjectSet;
+    readonly pyramidLayers: StockPyramid.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -53,9 +54,15 @@ export namespace CapitalFlowBucket {
     /**
      *   property status: active
      *
-     *   display name: 'BucketCode'
+     *   display name: 'BucketLabel'
      */
-    readonly bucketCode: $PropType['string'] | undefined;
+    readonly bucketLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,9 +102,9 @@ export namespace CapitalFlowBucket {
     /**
      *   property status: active
      *
-     *   display name: 'LastObservedAt'
+     *   display name: 'IsCrowded'
      */
-    readonly lastObservedAt: $PropType['timestamp'] | undefined;
+    readonly isCrowded: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -107,9 +114,21 @@ export namespace CapitalFlowBucket {
     /**
      *   property status: active
      *
-     *   display name: 'Region'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly region: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegionCode'
+     */
+    readonly regionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -152,7 +171,7 @@ export interface CapitalFlowBucket extends $ObjectTypeDefinition {
     strictProps: CapitalFlowBucket.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CapitalFlowBucket';
-    description: 'A single asset-class or region bucket that capital can flow into or out of, representing one node in the flow-graph.';
+    description: 'A named asset-class or region bucket that receives or emits capital flow within the observatory graph.';
     displayName: 'Capital Flow Bucket';
     icon: {
       type: 'blueprint';
@@ -161,17 +180,16 @@ export interface CapitalFlowBucket extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      flowGraphEdges: $ObjectMetadata.Link<FlowGraphEdge, false>;
-      networkPosts: $ObjectMetadata.Link<NetworkPost, false>;
-      regimeObservations: $ObjectMetadata.Link<RegimeObservation, false>;
-      rotationPairs: $ObjectMetadata.Link<RotationPair, true>;
-      stockPyramids: $ObjectMetadata.Link<StockPyramid, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      outflowEdges: $ObjectMetadata.Link<FlowGraphEdge, true>;
+      pyramidLayers: $ObjectMetadata.Link<StockPyramid, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -186,9 +204,15 @@ export interface CapitalFlowBucket extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BucketCode'
+       *   display name: 'BucketLabel'
        */
-      bucketCode: $PropertyDef<'string', 'nullable', 'single'>;
+      bucketLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,9 +252,9 @@ export interface CapitalFlowBucket extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastObservedAt'
+       *   display name: 'IsCrowded'
        */
-      lastObservedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isCrowded: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,9 +264,21 @@ export interface CapitalFlowBucket extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Region'
+       *   display name: 'OntologyVerificationState'
        */
-      region: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegionCode'
+       */
+      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

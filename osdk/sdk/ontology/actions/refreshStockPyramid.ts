@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace refreshStockPyramid {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capitalWeight: {
+      displayName: 'CapitalWeight';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,41 +53,41 @@ export namespace refreshStockPyramid {
       nullable: false;
       type: 'string';
     };
-    isStale: {
-      displayName: 'IsStale';
+    isApex: {
+      displayName: 'IsApex';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    largestBucketCode: {
-      displayName: 'LargestBucketCode';
+    layerLabel: {
+      displayName: 'LayerLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    pyramidRatio: {
-      displayName: 'PyramidRatio';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
-    };
-    smallestBucketCode: {
-      displayName: 'SmallestBucketCode';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    snapshotAt: {
-      displayName: 'SnapshotAt';
+    pyramidLevel: {
+      displayName: 'PyramidLevel';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    refreshedAt: {
+      displayName: 'RefreshedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    totalStockAmount: {
-      displayName: 'TotalStockAmount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,9 +104,13 @@ export namespace refreshStockPyramid {
   };
 
   /**
-   * Recompute the stock pyramid snapshot reflecting current aggregate capital stocks across all buckets.
+   * Recalculates the hierarchical capital distribution across pyramid levels based on the latest bucket flow data.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capitalWeight: ActionParam.PrimitiveType<'double'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -105,17 +121,17 @@ export namespace refreshStockPyramid {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isStale?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isApex?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly largestBucketCode: ActionParam.PrimitiveType<'string'>;
+    readonly layerLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly pyramidRatio?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly smallestBucketCode: ActionParam.PrimitiveType<'string'>;
+    readonly pyramidLevel: ActionParam.PrimitiveType<'integer'>;
 
-    readonly snapshotAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly refreshedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly totalStockAmount: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace refreshStockPyramid {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Recompute the stock pyramid snapshot reflecting current aggregate capital stocks across all buckets.
+     * Recalculates the hierarchical capital distribution across pyramid levels based on the latest bucket flow data.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: refreshStockPyramid.Params,
@@ -140,30 +156,32 @@ export namespace refreshStockPyramid {
 }
 
 /**
- * Recompute the stock pyramid snapshot reflecting current aggregate capital stocks across all buckets.
+ * Recalculates the hierarchical capital distribution across pyramid levels based on the latest bucket flow data.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} capitalWeight
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isStale]
- * @param {ActionParam.PrimitiveType<"string">} largestBucketCode
- * @param {ActionParam.PrimitiveType<"double">} [pyramidRatio]
- * @param {ActionParam.PrimitiveType<"string">} smallestBucketCode
- * @param {ActionParam.PrimitiveType<"timestamp">} [snapshotAt]
- * @param {ActionParam.PrimitiveType<"double">} totalStockAmount
+ * @param {ActionParam.PrimitiveType<"boolean">} [isApex]
+ * @param {ActionParam.PrimitiveType<"string">} layerLabel
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} pyramidLevel
+ * @param {ActionParam.PrimitiveType<"timestamp">} [refreshedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface refreshStockPyramid extends ActionDefinition<refreshStockPyramid.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'refreshStockPyramid';
-    description: 'Recompute the stock pyramid snapshot reflecting current aggregate capital stocks across all buckets.';
+    description: 'Recalculates the hierarchical capital distribution across pyramid levels based on the latest bucket flow data.';
     displayName: 'Refresh Stock Pyramid';
     modifiedEntities: {
       StockPyramid: {

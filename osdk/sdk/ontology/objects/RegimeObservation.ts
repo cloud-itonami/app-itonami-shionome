@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CapitalFlowBucket } from './CapitalFlowBucket.js';
+import type { RotationPair } from './RotationPair.js';
+import type { NetworkPost } from './NetworkPost.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +18,35 @@ import type {
 
 export namespace RegimeObservation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'crowdingIndex'
-    | 'dominantFlowDirection'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'flowDiversity'
     | 'governanceStatus'
-    | 'isTransitioning'
+    | 'isTransition'
+    | 'observationWindow'
     | 'observedAt'
+    | 'ontologyVerificationState'
     | 'regimeLabel'
-    | 'regimeScore'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly observedBuckets: CapitalFlowBucket.ObjectSet;
+    readonly networkPosts: NetworkPost.ObjectSet;
+    readonly sourceRotationPair: $SingleLinkAccessor<RotationPair>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,12 +59,6 @@ export namespace RegimeObservation {
      *   display name: 'CrowdingIndex'
      */
     readonly crowdingIndex: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DominantFlowDirection'
-     */
-    readonly dominantFlowDirection: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,15 +80,27 @@ export namespace RegimeObservation {
     /**
      *   property status: active
      *
+     *   display name: 'FlowDiversity'
+     */
+    readonly flowDiversity: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsTransitioning'
+     *   display name: 'IsTransition'
      */
-    readonly isTransitioning: $PropType['boolean'] | undefined;
+    readonly isTransition: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservationWindow'
+     */
+    readonly observationWindow: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +110,21 @@ export namespace RegimeObservation {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RegimeLabel'
      */
     readonly regimeLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegimeScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly regimeScore: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +167,7 @@ export interface RegimeObservation extends $ObjectTypeDefinition {
     strictProps: RegimeObservation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RegimeObservation';
-    description: 'A snapshot of the prevailing market regime derived from aggregate capital-flow patterns across all buckets.';
+    description: 'An observation of the current market regime derived from aggregate capital-flow patterns.';
     displayName: 'Regime Observation';
     icon: {
       type: 'blueprint';
@@ -153,18 +176,25 @@ export interface RegimeObservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      observedBuckets: $ObjectMetadata.Link<CapitalFlowBucket, true>;
+      networkPosts: $ObjectMetadata.Link<NetworkPost, true>;
+      sourceRotationPair: $ObjectMetadata.Link<RotationPair, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,12 +207,6 @@ export interface RegimeObservation extends $ObjectTypeDefinition {
        *   display name: 'CrowdingIndex'
        */
       crowdingIndex: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DominantFlowDirection'
-       */
-      dominantFlowDirection: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,15 +228,27 @@ export interface RegimeObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FlowDiversity'
+       */
+      flowDiversity: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsTransitioning'
+       *   display name: 'IsTransition'
        */
-      isTransitioning: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isTransition: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservationWindow'
+       */
+      observationWindow: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +258,21 @@ export interface RegimeObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RegimeLabel'
        */
       regimeLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegimeScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      regimeScore: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

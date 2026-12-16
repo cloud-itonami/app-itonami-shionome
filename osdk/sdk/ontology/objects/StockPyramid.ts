@@ -17,25 +17,39 @@ import type {
 
 export namespace StockPyramid {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'capitalWeight'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isStale'
-    | 'largestBucketCode'
-    | 'pyramidRatio'
-    | 'smallestBucketCode'
-    | 'snapshotAt'
-    | 'totalStockAmount'
+    | 'isApex'
+    | 'layerLabel'
+    | 'ontologyVerificationState'
+    | 'pyramidLevel'
+    | 'refreshedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredBuckets: CapitalFlowBucket.ObjectSet;
+    readonly sourceBucket: $SingleLinkAccessor<CapitalFlowBucket>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapitalWeight'
+     */
+    readonly capitalWeight: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -69,39 +83,39 @@ export namespace StockPyramid {
     /**
      *   property status: active
      *
-     *   display name: 'IsStale'
+     *   display name: 'IsApex'
      */
-    readonly isStale: $PropType['boolean'] | undefined;
+    readonly isApex: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LargestBucketCode'
+     *   display name: 'LayerLabel'
      */
-    readonly largestBucketCode: $PropType['string'] | undefined;
+    readonly layerLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PyramidRatio'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pyramidRatio: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SmallestBucketCode'
+     *   display name: 'PyramidLevel'
      */
-    readonly smallestBucketCode: $PropType['string'] | undefined;
+    readonly pyramidLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotAt'
+     *   display name: 'RefreshedAt'
      */
-    readonly snapshotAt: $PropType['timestamp'] | undefined;
+    readonly refreshedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalStockAmount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalStockAmount: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +158,7 @@ export interface StockPyramid extends $ObjectTypeDefinition {
     strictProps: StockPyramid.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StockPyramid';
-    description: 'The money-and-markets sizing view representing the aggregate stock of capital across all buckets.';
+    description: 'A hierarchical pyramid structure representing the layered distribution of capital across asset classes.';
     displayName: 'Stock Pyramid';
     icon: {
       type: 'blueprint';
@@ -153,18 +167,30 @@ export interface StockPyramid extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredBuckets: $ObjectMetadata.Link<CapitalFlowBucket, true>;
+      sourceBucket: $ObjectMetadata.Link<CapitalFlowBucket, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapitalWeight'
+       */
+      capitalWeight: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,39 +224,39 @@ export interface StockPyramid extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsStale'
+       *   display name: 'IsApex'
        */
-      isStale: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isApex: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LargestBucketCode'
+       *   display name: 'LayerLabel'
        */
-      largestBucketCode: $PropertyDef<'string', 'nullable', 'single'>;
+      layerLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PyramidRatio'
+       *   display name: 'OntologyVerificationState'
        */
-      pyramidRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SmallestBucketCode'
+       *   display name: 'PyramidLevel'
        */
-      smallestBucketCode: $PropertyDef<'string', 'nullable', 'single'>;
+      pyramidLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotAt'
+       *   display name: 'RefreshedAt'
        */
-      snapshotAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      refreshedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalStockAmount'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalStockAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

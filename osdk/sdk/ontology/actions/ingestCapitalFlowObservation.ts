@@ -17,10 +17,16 @@ export namespace ingestCapitalFlowObservation {
       nullable: false;
       type: 'string';
     };
-    bucketCode: {
-      displayName: 'BucketCode';
+    bucketLabel: {
+      displayName: 'BucketLabel';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -59,11 +65,11 @@ export namespace ingestCapitalFlowObservation {
       nullable: true;
       type: 'double';
     };
-    lastObservedAt: {
-      displayName: 'LastObservedAt';
+    isCrowded: {
+      displayName: 'IsCrowded';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
     };
     netFlowAmount: {
       displayName: 'NetFlowAmount';
@@ -71,10 +77,22 @@ export namespace ingestCapitalFlowObservation {
       nullable: true;
       type: 'double';
     };
-    region: {
-      displayName: 'Region';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    regionCode: {
+      displayName: 'RegionCode';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,12 +110,14 @@ export namespace ingestCapitalFlowObservation {
   };
 
   /**
-   * Ingest a new capital-flow observation for a bucket, updating net flow amount, inflow concentration, and last observed timestamp.
+   * Ingests a new capital-flow observation and updates the net flow, concentration, and crowding status of the target bucket.
    */
   export interface Params {
     readonly assetClass: ActionParam.PrimitiveType<'string'>;
 
-    readonly bucketCode: ActionParam.PrimitiveType<'string'>;
+    readonly bucketLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -111,11 +131,15 @@ export namespace ingestCapitalFlowObservation {
 
     readonly inflowConcentration?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly lastObservedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isCrowded?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly netFlowAmount?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly region: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly regionCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace ingestCapitalFlowObservation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Ingest a new capital-flow observation for a bucket, updating net flow amount, inflow concentration, and last observed timestamp.
+     * Ingests a new capital-flow observation and updates the net flow, concentration, and crowding status of the target bucket.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestCapitalFlowObservation.Params,
@@ -140,30 +164,33 @@ export namespace ingestCapitalFlowObservation {
 }
 
 /**
- * Ingest a new capital-flow observation for a bucket, updating net flow amount, inflow concentration, and last observed timestamp.
+ * Ingests a new capital-flow observation and updates the net flow, concentration, and crowding status of the target bucket.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} assetClass
- * @param {ActionParam.PrimitiveType<"string">} bucketCode
+ * @param {ActionParam.PrimitiveType<"string">} bucketLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"double">} [inflowConcentration]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastObservedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCrowded]
  * @param {ActionParam.PrimitiveType<"double">} [netFlowAmount]
- * @param {ActionParam.PrimitiveType<"string">} region
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} regionCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestCapitalFlowObservation extends ActionDefinition<ingestCapitalFlowObservation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestCapitalFlowObservation';
-    description: 'Ingest a new capital-flow observation for a bucket, updating net flow amount, inflow concentration, and last observed timestamp.';
+    description: 'Ingests a new capital-flow observation and updates the net flow, concentration, and crowding status of the target bucket.';
     displayName: 'Ingest Capital Flow Observation';
     modifiedEntities: {
       CapitalFlowBucket: {
