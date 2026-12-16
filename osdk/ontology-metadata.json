@@ -2,7 +2,7 @@
   "actionTypes": {
     "detect-rotation-pair": {
       "apiName": "detect-rotation-pair",
-      "description": "Create or update a rotation pair when capital movement between two buckets is detected and ranked.",
+      "description": "Analyzes flow graph edges to detect and rank capital rotation pairs (どこからどこへ) between asset-class buckets.",
       "displayName": "Detect Rotation Pair",
       "operations": [
         {
@@ -11,12 +11,12 @@
         }
       ],
       "parameters": {
-        "confidenceLevel": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ConfidenceLevel",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -27,6 +27,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "detectedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DetectedAt",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -74,24 +83,6 @@
             }
           }
         },
-        "firstDetectedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "FirstDetectedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "flowMagnitude": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "FlowMagnitude",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -127,30 +118,66 @@
             }
           }
         },
-        "rankScore": {
+        "isConfirmed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsConfirmed",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "rank": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "Rank",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rotationStrength": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "RankScore",
+          "displayName": "RotationStrength",
           "required": false,
           "typeClasses": []
         },
-        "sourceBucketCode": {
+        "sourceBucketLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceBucketCode",
+          "displayName": "SourceBucketLabel",
           "required": true,
           "typeClasses": []
         },
-        "targetBucketCode": {
+        "targetBucketLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetBucketCode",
+          "displayName": "TargetBucketLabel",
           "required": true,
           "typeClasses": []
         },
@@ -178,7 +205,7 @@
     },
     "evaluate-regime-observation": {
       "apiName": "evaluate-regime-observation",
-      "description": "Compute and record a new regime observation based on aggregate flow patterns across all buckets.",
+      "description": "Evaluates aggregate flow patterns to classify the current market regime and compute crowding and diversity indices.",
       "displayName": "Evaluate Regime Observation",
       "operations": [
         {
@@ -187,6 +214,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -202,15 +238,6 @@
           },
           "description": "",
           "displayName": "CrowdingIndex",
-          "required": false,
-          "typeClasses": []
-        },
-        "dominantFlowDirection": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DominantFlowDirection",
           "required": true,
           "typeClasses": []
         },
@@ -259,6 +286,15 @@
             }
           }
         },
+        "flowDiversity": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "FlowDiversity",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -294,13 +330,22 @@
             }
           }
         },
-        "isTransitioning": {
+        "isTransition": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsTransitioning",
+          "displayName": "IsTransition",
           "required": false,
+          "typeClasses": []
+        },
+        "observationWindow": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ObservationWindow",
+          "required": true,
           "typeClasses": []
         },
         "observedAt": {
@@ -309,6 +354,15 @@
           },
           "description": "",
           "displayName": "ObservedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -321,13 +375,13 @@
           "required": true,
           "typeClasses": []
         },
-        "regimeScore": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RegimeScore",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -354,7 +408,7 @@
     },
     "generate-network-post": {
       "apiName": "generate-network-post",
-      "description": "Generate a dry-run social post narrating the current capital-flow picture from available observations.",
+      "description": "Generates a dry-run social post narrating the aggregate capital-flow picture from the latest regime observation.",
       "displayName": "Generate Network Post",
       "operations": [
         {
@@ -363,6 +417,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -379,15 +442,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "engagementScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "EngagementScore",
-          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -470,40 +524,58 @@
             }
           }
         },
-        "isPublished": {
+        "isDryRun": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPublished",
+          "displayName": "IsDryRun",
           "required": false,
           "typeClasses": []
         },
-        "narrativeType": {
+        "narrativeTone": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NarrativeType",
+          "displayName": "NarrativeTone",
           "required": true,
           "typeClasses": []
         },
-        "postText": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostText",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "postBody": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PostBody",
           "required": true,
           "typeClasses": []
         },
-        "referencedBucketCodes": {
+        "referencedBucketCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ReferencedBucketCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReferencedBucketCodes",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -530,7 +602,7 @@
     },
     "ingest-capital-flow-observation": {
       "apiName": "ingest-capital-flow-observation",
-      "description": "Ingest a new capital-flow observation for a bucket, updating net flow amount, inflow concentration, and last observed timestamp.",
+      "description": "Ingests a new capital-flow observation and updates the net flow, concentration, and crowding status of the target bucket.",
       "displayName": "Ingest Capital Flow Observation",
       "operations": [
         {
@@ -548,13 +620,22 @@
           "required": true,
           "typeClasses": []
         },
-        "bucketCode": {
+        "bucketLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BucketCode",
+          "displayName": "BucketLabel",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -655,12 +736,12 @@
           "required": false,
           "typeClasses": []
         },
-        "lastObservedAt": {
+        "isCrowded": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "LastObservedAt",
+          "displayName": "IsCrowded",
           "required": false,
           "typeClasses": []
         },
@@ -673,13 +754,31 @@
           "required": false,
           "typeClasses": []
         },
-        "region": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Region",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "regionCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RegionCode",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -706,7 +805,7 @@
     },
     "refresh-stock-pyramid": {
       "apiName": "refresh-stock-pyramid",
-      "description": "Recompute the stock pyramid snapshot reflecting current aggregate capital stocks across all buckets.",
+      "description": "Recalculates the hierarchical capital distribution across pyramid levels based on the latest bucket flow data.",
       "displayName": "Refresh Stock Pyramid",
       "operations": [
         {
@@ -715,6 +814,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capitalWeight": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CapitalWeight",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -804,58 +921,58 @@
             }
           }
         },
-        "isStale": {
+        "isApex": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsStale",
+          "displayName": "IsApex",
           "required": false,
           "typeClasses": []
         },
-        "largestBucketCode": {
+        "layerLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LargestBucketCode",
+          "displayName": "LayerLabel",
           "required": true,
           "typeClasses": []
         },
-        "pyramidRatio": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "PyramidRatio",
-          "required": false,
-          "typeClasses": []
-        },
-        "smallestBucketCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SmallestBucketCode",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pyramidLevel": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PyramidLevel",
           "required": true,
           "typeClasses": []
         },
-        "snapshotAt": {
+        "refreshedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "SnapshotAt",
+          "displayName": "RefreshedAt",
           "required": false,
           "typeClasses": []
         },
-        "totalStockAmount": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TotalStockAmount",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -882,7 +999,7 @@
     },
     "update-flow-graph-edge": {
       "apiName": "update-flow-graph-edge",
-      "description": "Create or update an edge in the capital-flow graph connecting two buckets with observed flow data.",
+      "description": "Updates the flow magnitude, confidence score, and state of an existing flow graph edge between buckets.",
       "displayName": "Update Flow Graph Edge",
       "operations": [
         {
@@ -891,6 +1008,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "confidenceScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ConfidenceScore",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -900,21 +1035,12 @@
           "required": true,
           "typeClasses": []
         },
-        "edgeId": {
+        "edgeState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EdgeId",
-          "required": true,
-          "typeClasses": []
-        },
-        "edgeType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EdgeType",
+          "displayName": "EdgeState",
           "required": false,
           "typeClasses": []
         },
@@ -963,13 +1089,22 @@
             }
           }
         },
-        "flowWeight": {
+        "flowDirection": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FlowDirection",
+          "required": false,
+          "typeClasses": []
+        },
+        "flowMagnitude": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "FlowWeight",
-          "required": false,
+          "displayName": "FlowMagnitude",
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -1007,30 +1142,39 @@
             }
           }
         },
-        "lastUpdatedAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastUpdatedAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "sourceBucketCode": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceBucketCode",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceBucketId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceBucketId",
           "required": true,
           "typeClasses": []
         },
-        "targetBucketCode": {
+        "targetBucketId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetBucketCode",
+          "displayName": "TargetBucketId",
           "required": true,
           "typeClasses": []
         },
@@ -1059,117 +1203,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-shionome under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CapitalFlowBucket": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1178,47 +1314,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "rotationPairs",
+          "apiName": "outflowEdges",
           "cardinality": "MANY",
-          "displayName": "rotationPairs",
-          "linkTypeRid": "ri.CapitalFlowBucket.bucket-has-rotation-pair.RotationPair",
-          "objectTypeApiName": "RotationPair",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "regimeObservations",
-          "cardinality": "ONE",
-          "displayName": "regimeObservations",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RegimeObservation.regime-observes-buckets.CapitalFlowBucket",
-          "objectTypeApiName": "RegimeObservation",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "networkPosts",
-          "cardinality": "ONE",
-          "displayName": "networkPosts",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.NetworkPost.network-post-references-bucket.CapitalFlowBucket",
-          "objectTypeApiName": "NetworkPost",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "flowGraphEdges",
-          "cardinality": "ONE",
-          "displayName": "flowGraphEdges",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FlowGraphEdge.flow-graph-edge-connects-buckets.CapitalFlowBucket",
+          "displayName": "outflowEdges",
+          "linkTypeRid": "ri.CapitalFlowBucket.bucket-outflow-edge.FlowGraphEdge",
           "objectTypeApiName": "FlowGraphEdge",
           "status": "ACTIVE"
         },
         {
-          "apiName": "stockPyramids",
-          "cardinality": "ONE",
-          "displayName": "stockPyramids",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.StockPyramid.stock-pyramid-covers-buckets.CapitalFlowBucket",
+          "apiName": "pyramidLayers",
+          "cardinality": "MANY",
+          "displayName": "pyramidLayers",
+          "linkTypeRid": "ri.CapitalFlowBucket.bucket-pyramid-layer.StockPyramid",
           "objectTypeApiName": "StockPyramid",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.shionome-capital-flow-to-repository-anchor.CapitalFlowBucket",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.shionome-capital-flow-to-canonical-parent.CapitalFlowBucket",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1226,7 +1352,7 @@
         "aliases": [],
         "apiName": "CapitalFlowBucket",
         "datasources": [],
-        "description": "A single asset-class or region bucket that capital can flow into or out of, representing one node in the flow-graph.",
+        "description": "A named asset-class or region bucket that receives or emits capital flow within the observatory graph.",
         "displayName": "Capital Flow Bucket",
         "icon": {
           "color": "#2D72D2",
@@ -1248,12 +1374,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bucketCode": {
+          "bucketLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BucketCode",
-            "rid": "ri.CapitalFlowBucket.bucketCode",
+            "displayName": "BucketLabel",
+            "rid": "ri.CapitalFlowBucket.bucketLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CapitalFlowBucket.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1332,12 +1470,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastObservedAt": {
+          "isCrowded": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastObservedAt",
-            "rid": "ri.CapitalFlowBucket.lastObservedAt",
+            "displayName": "IsCrowded",
+            "rid": "ri.CapitalFlowBucket.isCrowded",
             "status": {
               "type": "active"
             },
@@ -1356,12 +1494,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "region": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Region",
-            "rid": "ri.CapitalFlowBucket.region",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CapitalFlowBucket.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "regionCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RegionCode",
+            "rid": "ri.CapitalFlowBucket.regionCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CapitalFlowBucket.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1402,7 +1564,7 @@
     "FlowGraphEdge": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1411,11 +1573,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "connectedBuckets",
-          "cardinality": "MANY",
-          "displayName": "connectedBuckets",
-          "linkTypeRid": "ri.FlowGraphEdge.flow-graph-edge-connects-buckets.CapitalFlowBucket",
+          "apiName": "sourceBucket",
+          "cardinality": "ONE",
+          "displayName": "sourceBucket",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CapitalFlowBucket.bucket-outflow-edge.FlowGraphEdge",
           "objectTypeApiName": "CapitalFlowBucket",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "rotationPairs",
+          "cardinality": "MANY",
+          "displayName": "rotationPairs",
+          "linkTypeRid": "ri.FlowGraphEdge.edge-rotation-pair.RotationPair",
+          "objectTypeApiName": "RotationPair",
           "status": "ACTIVE"
         }
       ],
@@ -1423,7 +1594,7 @@
         "aliases": [],
         "apiName": "FlowGraphEdge",
         "datasources": [],
-        "description": "An edge in the capital-flow graph connecting two buckets, carrying observed flow data and metadata.",
+        "description": "A directed edge in the capital-flow graph representing observed movement of capital between two buckets.",
         "displayName": "Flow Graph Edge",
         "icon": {
           "color": "#2D72D2",
@@ -1433,6 +1604,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FlowGraphEdge.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "confidenceScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ConfidenceScore",
+            "rid": "ri.FlowGraphEdge.confidenceScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1445,24 +1640,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "edgeId": {
+          "edgeState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EdgeId",
-            "rid": "ri.FlowGraphEdge.edgeId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "edgeType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EdgeType",
-            "rid": "ri.FlowGraphEdge.edgeType",
+            "displayName": "EdgeState",
+            "rid": "ri.FlowGraphEdge.edgeState",
             "status": {
               "type": "active"
             },
@@ -1505,12 +1688,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "flowWeight": {
+          "flowDirection": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FlowDirection",
+            "rid": "ri.FlowGraphEdge.flowDirection",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "flowMagnitude": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "FlowWeight",
-            "rid": "ri.FlowGraphEdge.flowWeight",
+            "displayName": "FlowMagnitude",
+            "rid": "ri.FlowGraphEdge.flowMagnitude",
             "status": {
               "type": "active"
             },
@@ -1529,36 +1724,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdatedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastUpdatedAt",
-            "rid": "ri.FlowGraphEdge.lastUpdatedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FlowGraphEdge.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceBucketCode": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceBucketCode",
-            "rid": "ri.FlowGraphEdge.sourceBucketCode",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FlowGraphEdge.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetBucketCode": {
+          "sourceBucketId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetBucketCode",
-            "rid": "ri.FlowGraphEdge.targetBucketCode",
+            "displayName": "SourceBucketId",
+            "rid": "ri.FlowGraphEdge.sourceBucketId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetBucketId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetBucketId",
+            "rid": "ri.FlowGraphEdge.targetBucketId",
             "status": {
               "type": "active"
             },
@@ -1599,7 +1806,7 @@
     "NetworkPost": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1608,11 +1815,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "referencedBuckets",
-          "cardinality": "MANY",
-          "displayName": "referencedBuckets",
-          "linkTypeRid": "ri.NetworkPost.network-post-references-bucket.CapitalFlowBucket",
-          "objectTypeApiName": "CapitalFlowBucket",
+          "apiName": "sourceRegimeObservation",
+          "cardinality": "ONE",
+          "displayName": "sourceRegimeObservation",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RegimeObservation.regime-network-post.NetworkPost",
+          "objectTypeApiName": "RegimeObservation",
           "status": "ACTIVE"
         }
       ],
@@ -1630,6 +1838,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.NetworkPost.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1648,18 +1868,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.NetworkPost.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "engagementScore": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "EngagementScore",
-            "rid": "ri.NetworkPost.engagementScore",
             "status": {
               "type": "active"
             },
@@ -1714,48 +1922,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "isDryRun": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.NetworkPost.isPublished",
+            "displayName": "IsDryRun",
+            "rid": "ri.NetworkPost.isDryRun",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "narrativeType": {
+          "narrativeTone": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NarrativeType",
-            "rid": "ri.NetworkPost.narrativeType",
+            "displayName": "NarrativeTone",
+            "rid": "ri.NetworkPost.narrativeTone",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postText": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PostText",
-            "rid": "ri.NetworkPost.postText",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.NetworkPost.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "referencedBucketCodes": {
+          "postBody": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReferencedBucketCodes",
-            "rid": "ri.NetworkPost.referencedBucketCodes",
+            "displayName": "PostBody",
+            "rid": "ri.NetworkPost.postBody",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "referencedBucketCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ReferencedBucketCount",
+            "rid": "ri.NetworkPost.referencedBucketCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.NetworkPost.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1796,7 +2028,7 @@
     "RegimeObservation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1805,11 +2037,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "observedBuckets",
+          "apiName": "sourceRotationPair",
+          "cardinality": "ONE",
+          "displayName": "sourceRotationPair",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RotationPair.rotation-regime-observation.RegimeObservation",
+          "objectTypeApiName": "RotationPair",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "networkPosts",
           "cardinality": "MANY",
-          "displayName": "observedBuckets",
-          "linkTypeRid": "ri.RegimeObservation.regime-observes-buckets.CapitalFlowBucket",
-          "objectTypeApiName": "CapitalFlowBucket",
+          "displayName": "networkPosts",
+          "linkTypeRid": "ri.RegimeObservation.regime-network-post.NetworkPost",
+          "objectTypeApiName": "NetworkPost",
           "status": "ACTIVE"
         }
       ],
@@ -1817,7 +2058,7 @@
         "aliases": [],
         "apiName": "RegimeObservation",
         "datasources": [],
-        "description": "A snapshot of the prevailing market regime derived from aggregate capital-flow patterns across all buckets.",
+        "description": "An observation of the current market regime derived from aggregate capital-flow patterns.",
         "displayName": "Regime Observation",
         "icon": {
           "color": "#2D72D2",
@@ -1827,6 +2068,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RegimeObservation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1845,18 +2098,6 @@
             },
             "displayName": "CrowdingIndex",
             "rid": "ri.RegimeObservation.crowdingIndex",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "dominantFlowDirection": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DominantFlowDirection",
-            "rid": "ri.RegimeObservation.dominantFlowDirection",
             "status": {
               "type": "active"
             },
@@ -1899,6 +2140,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "flowDiversity": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "FlowDiversity",
+            "rid": "ri.RegimeObservation.flowDiversity",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1911,12 +2164,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isTransitioning": {
+          "isTransition": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsTransitioning",
-            "rid": "ri.RegimeObservation.isTransitioning",
+            "displayName": "IsTransition",
+            "rid": "ri.RegimeObservation.isTransition",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "observationWindow": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ObservationWindow",
+            "rid": "ri.RegimeObservation.observationWindow",
             "status": {
               "type": "active"
             },
@@ -1935,6 +2200,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RegimeObservation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "regimeLabel": {
             "dataType": {
               "type": "string"
@@ -1947,12 +2224,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "regimeScore": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "RegimeScore",
-            "rid": "ri.RegimeObservation.regimeScore",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RegimeObservation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1993,7 +2270,7 @@
     "RotationPair": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2002,12 +2279,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceOrTargetBucket",
+          "apiName": "sourceEdge",
           "cardinality": "ONE",
-          "displayName": "sourceOrTargetBucket",
+          "displayName": "sourceEdge",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CapitalFlowBucket.bucket-has-rotation-pair.RotationPair",
-          "objectTypeApiName": "CapitalFlowBucket",
+          "linkTypeRid": "ri.FlowGraphEdge.edge-rotation-pair.RotationPair",
+          "objectTypeApiName": "FlowGraphEdge",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "regimeObservations",
+          "cardinality": "MANY",
+          "displayName": "regimeObservations",
+          "linkTypeRid": "ri.RotationPair.rotation-regime-observation.RegimeObservation",
+          "objectTypeApiName": "RegimeObservation",
           "status": "ACTIVE"
         }
       ],
@@ -2015,7 +2300,7 @@
         "aliases": [],
         "apiName": "RotationPair",
         "datasources": [],
-        "description": "A ranked pair of buckets representing observed capital movement from one bucket to another (どこからどこへ).",
+        "description": "A ranked pair of buckets representing a detected capital rotation (どこからどこへ — from where to where).",
         "displayName": "Rotation Pair",
         "icon": {
           "color": "#2D72D2",
@@ -2025,12 +2310,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "confidenceLevel": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "ConfidenceLevel",
-            "rid": "ri.RotationPair.confidenceLevel",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RotationPair.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2043,6 +2328,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.RotationPair.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "detectedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DetectedAt",
+            "rid": "ri.RotationPair.detectedAt",
             "status": {
               "type": "active"
             },
@@ -2085,30 +2382,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "firstDetectedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "FirstDetectedAt",
-            "rid": "ri.RotationPair.firstDetectedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "flowMagnitude": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "FlowMagnitude",
-            "rid": "ri.RotationPair.flowMagnitude",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2121,36 +2394,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rankScore": {
+          "isConfirmed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsConfirmed",
+            "rid": "ri.RotationPair.isConfirmed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RotationPair.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rank": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "Rank",
+            "rid": "ri.RotationPair.rank",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RotationPair.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rotationStrength": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "RankScore",
-            "rid": "ri.RotationPair.rankScore",
+            "displayName": "RotationStrength",
+            "rid": "ri.RotationPair.rotationStrength",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceBucketCode": {
+          "sourceBucketLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceBucketCode",
-            "rid": "ri.RotationPair.sourceBucketCode",
+            "displayName": "SourceBucketLabel",
+            "rid": "ri.RotationPair.sourceBucketLabel",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetBucketCode": {
+          "targetBucketLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetBucketCode",
-            "rid": "ri.RotationPair.targetBucketCode",
+            "displayName": "TargetBucketLabel",
+            "rid": "ri.RotationPair.targetBucketLabel",
             "status": {
               "type": "active"
             },
@@ -2191,7 +2512,7 @@
     "StockPyramid": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2200,10 +2521,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "coveredBuckets",
-          "cardinality": "MANY",
-          "displayName": "coveredBuckets",
-          "linkTypeRid": "ri.StockPyramid.stock-pyramid-covers-buckets.CapitalFlowBucket",
+          "apiName": "sourceBucket",
+          "cardinality": "ONE",
+          "displayName": "sourceBucket",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CapitalFlowBucket.bucket-pyramid-layer.StockPyramid",
           "objectTypeApiName": "CapitalFlowBucket",
           "status": "ACTIVE"
         }
@@ -2212,7 +2534,7 @@
         "aliases": [],
         "apiName": "StockPyramid",
         "datasources": [],
-        "description": "The money-and-markets sizing view representing the aggregate stock of capital across all buckets.",
+        "description": "A hierarchical pyramid structure representing the layered distribution of capital across asset classes.",
         "displayName": "Stock Pyramid",
         "icon": {
           "color": "#2D72D2",
@@ -2222,6 +2544,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StockPyramid.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capitalWeight": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CapitalWeight",
+            "rid": "ri.StockPyramid.capitalWeight",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2282,72 +2628,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isStale": {
+          "isApex": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsStale",
-            "rid": "ri.StockPyramid.isStale",
+            "displayName": "IsApex",
+            "rid": "ri.StockPyramid.isApex",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "largestBucketCode": {
+          "layerLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LargestBucketCode",
-            "rid": "ri.StockPyramid.largestBucketCode",
+            "displayName": "LayerLabel",
+            "rid": "ri.StockPyramid.layerLabel",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pyramidRatio": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "PyramidRatio",
-            "rid": "ri.StockPyramid.pyramidRatio",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "smallestBucketCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SmallestBucketCode",
-            "rid": "ri.StockPyramid.smallestBucketCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StockPyramid.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotAt": {
+          "pyramidLevel": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PyramidLevel",
+            "rid": "ri.StockPyramid.pyramidLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "refreshedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SnapshotAt",
-            "rid": "ri.StockPyramid.snapshotAt",
+            "displayName": "RefreshedAt",
+            "rid": "ri.StockPyramid.refreshedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalStockAmount": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "TotalStockAmount",
-            "rid": "ri.StockPyramid.totalStockAmount",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StockPyramid.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2384,6 +2730,132 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "shionomeCapitalFlowGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "shionomeCapitalFlowGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.shionome-capital-flow-to-repository-anchor.CapitalFlowBucket",
+          "objectTypeApiName": "CapitalFlowBucket",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "shionomeCapitalFlowDomainItems",
+          "cardinality": "MANY",
+          "displayName": "shionomeCapitalFlowDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.shionome-capital-flow-to-canonical-parent.CapitalFlowBucket",
+          "objectTypeApiName": "CapitalFlowBucket",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
@@ -2394,44 +2866,40 @@
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-shionome under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,53 @@ export const objCapitalFlowBucket = defineObject({
   apiName: "CapitalFlowBucket",
   displayName: "Capital Flow Bucket",
   pluralDisplayName: "Capital Flow Buckets",
-  description: "A single asset-class or region bucket that capital can flow into or out of, representing one node in the flow-graph.",
+  description: "A named asset-class or region bucket that receives or emits capital flow within the observatory graph.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    bucketCode: str(),
+    bucketLabel: str(),
     assetClass: str(),
-    region: str(),
+    regionCode: str(),
     netFlowAmount: dbl(),
     inflowConcentration: dbl(),
-    lastObservedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isCrowded: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objFlowGraphEdge = defineObject({
+  apiName: "FlowGraphEdge",
+  displayName: "Flow Graph Edge",
+  pluralDisplayName: "Flow Graph Edges",
+  description: "A directed edge in the capital-flow graph representing observed movement of capital between two buckets.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sourceBucketId: str(),
+    targetBucketId: str(),
+    flowMagnitude: dbl(),
+    flowDirection: str(),
+    confidenceScore: dbl(),
+    edgeState: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,22 +184,25 @@ export const objRotationPair = defineObject({
   apiName: "RotationPair",
   displayName: "Rotation Pair",
   pluralDisplayName: "Rotation Pairs",
-  description: "A ranked pair of buckets representing observed capital movement from one bucket to another (どこからどこへ).",
+  description: "A ranked pair of buckets representing a detected capital rotation (どこからどこへ — from where to where).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceBucketCode: str(),
-    targetBucketCode: str(),
-    flowMagnitude: dbl(),
-    rankScore: dbl(),
-    confidenceLevel: dbl(),
-    firstDetectedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceBucketLabel: str(),
+    targetBucketLabel: str(),
+    rank: int(),
+    rotationStrength: dbl(),
+    isConfirmed: bool(),
+    detectedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,22 +212,52 @@ export const objRegimeObservation = defineObject({
   apiName: "RegimeObservation",
   displayName: "Regime Observation",
   pluralDisplayName: "Regime Observations",
-  description: "A snapshot of the prevailing market regime derived from aggregate capital-flow patterns across all buckets.",
+  description: "An observation of the current market regime derived from aggregate capital-flow patterns.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     regimeLabel: str(),
-    regimeScore: dbl(),
-    dominantFlowDirection: str(),
+    observationWindow: str(),
     crowdingIndex: dbl(),
+    flowDiversity: dbl(),
+    isTransition: bool(),
     observedAt: ts(),
-    isTransitioning: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStockPyramid = defineObject({
+  apiName: "StockPyramid",
+  displayName: "Stock Pyramid",
+  pluralDisplayName: "Stock Pyramids",
+  description: "A hierarchical pyramid structure representing the layered distribution of capital across asset classes.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    pyramidLevel: int(),
+    layerLabel: str(),
+    capitalWeight: dbl(),
+    isApex: bool(),
+    refreshedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -165,75 +273,50 @@ export const objNetworkPost = defineObject({
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    postText: str(),
-    narrativeType: str(),
-    referencedBucketCodes: str(),
+    postBody: str(),
+    narrativeTone: str(),
+    referencedBucketCount: int(),
+    isDryRun: bool(),
     generatedAt: ts(),
-    isPublished: bool(),
-    engagementScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objStockPyramid = defineObject({
-  apiName: "StockPyramid",
-  displayName: "Stock Pyramid",
-  pluralDisplayName: "Stock Pyramids",
-  description: "The money-and-markets sizing view representing the aggregate stock of capital across all buckets.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    totalStockAmount: dbl(),
-    largestBucketCode: str(),
-    smallestBucketCode: str(),
-    pyramidRatio: dbl(),
-    snapshotAt: ts(),
-    isStale: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFlowGraphEdge = defineObject({
-  apiName: "FlowGraphEdge",
-  displayName: "Flow Graph Edge",
-  pluralDisplayName: "Flow Graph Edges",
-  description: "An edge in the capital-flow graph connecting two buckets, carrying observed flow data and metadata.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    edgeId: str(),
-    sourceBucketCode: str(),
-    targetBucketCode: str(),
-    flowWeight: dbl(),
-    edgeType: str(),
-    lastUpdatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkBucketHasRotationPair = defineLink({
-  apiName: "bucketHasRotationPair",
+export const linkBucketOutflowEdge = defineLink({
+  apiName: "bucketOutflowEdge",
   one: {
     object: objCapitalFlowBucket,
+    metadata: {
+      apiName: "outflowEdges",
+      displayName: "outflowEdges",
+      pluralDisplayName: "outflowEdges",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFlowGraphEdge,
+    metadata: {
+      apiName: "sourceBucket",
+      displayName: "sourceBucket",
+      pluralDisplayName: "sourceBucket",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkEdgeRotationPair = defineLink({
+  apiName: "edgeRotationPair",
+  one: {
+    object: objFlowGraphEdge,
     metadata: {
       apiName: "rotationPairs",
       displayName: "rotationPairs",
@@ -244,28 +327,19 @@ export const linkBucketHasRotationPair = defineLink({
   toMany: {
     object: objRotationPair,
     metadata: {
-      apiName: "sourceOrTargetBucket",
-      displayName: "sourceOrTargetBucket",
-      pluralDisplayName: "sourceOrTargetBucket",
+      apiName: "sourceEdge",
+      displayName: "sourceEdge",
+      pluralDisplayName: "sourceEdge",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRegimeObservesBuckets = defineLink({
-  apiName: "regimeObservesBuckets",
+export const linkRotationRegimeObservation = defineLink({
+  apiName: "rotationRegimeObservation",
   one: {
-    object: objRegimeObservation,
-    metadata: {
-      apiName: "observedBuckets",
-      displayName: "observedBuckets",
-      pluralDisplayName: "observedBuckets",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCapitalFlowBucket,
+    object: objRotationPair,
     metadata: {
       apiName: "regimeObservations",
       displayName: "regimeObservations",
@@ -273,22 +347,45 @@ export const linkRegimeObservesBuckets = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objRegimeObservation,
+    metadata: {
+      apiName: "sourceRotationPair",
+      displayName: "sourceRotationPair",
+      pluralDisplayName: "sourceRotationPair",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkNetworkPostReferencesBucket = defineLink({
-  apiName: "networkPostReferencesBucket",
+export const linkBucketPyramidLayer = defineLink({
+  apiName: "bucketPyramidLayer",
   one: {
-    object: objNetworkPost,
+    object: objCapitalFlowBucket,
     metadata: {
-      apiName: "referencedBuckets",
-      displayName: "referencedBuckets",
-      pluralDisplayName: "referencedBuckets",
+      apiName: "pyramidLayers",
+      displayName: "pyramidLayers",
+      pluralDisplayName: "pyramidLayers",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCapitalFlowBucket,
+    object: objStockPyramid,
+    metadata: {
+      apiName: "sourceBucket",
+      displayName: "sourceBucket",
+      pluralDisplayName: "sourceBucket",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRegimeNetworkPost = defineLink({
+  apiName: "regimeNetworkPost",
+  one: {
+    object: objRegimeObservation,
     metadata: {
       apiName: "networkPosts",
       displayName: "networkPosts",
@@ -296,142 +393,75 @@ export const linkNetworkPostReferencesBucket = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkFlowGraphEdgeConnectsBuckets = defineLink({
-  apiName: "flowGraphEdgeConnectsBuckets",
-  one: {
-    object: objFlowGraphEdge,
-    metadata: {
-      apiName: "connectedBuckets",
-      displayName: "connectedBuckets",
-      pluralDisplayName: "connectedBuckets",
-      visibility: "NORMAL",
-    },
-  },
   toMany: {
-    object: objCapitalFlowBucket,
+    object: objNetworkPost,
     metadata: {
-      apiName: "flowGraphEdges",
-      displayName: "flowGraphEdges",
-      pluralDisplayName: "flowGraphEdges",
+      apiName: "sourceRegimeObservation",
+      displayName: "sourceRegimeObservation",
+      pluralDisplayName: "sourceRegimeObservation",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkStockPyramidCoversBuckets = defineLink({
-  apiName: "stockPyramidCoversBuckets",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "shionomeCapitalFlowToRepositoryAnchor",
   one: {
-    object: objStockPyramid,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "coveredBuckets",
-      displayName: "coveredBuckets",
-      pluralDisplayName: "coveredBuckets",
+      apiName: "shionomeCapitalFlowGovernedRecords",
+      displayName: "shionomeCapitalFlowGovernedRecords",
+      pluralDisplayName: "shionomeCapitalFlowGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCapitalFlowBucket,
     metadata: {
-      apiName: "stockPyramids",
-      displayName: "stockPyramids",
-      pluralDisplayName: "stockPyramids",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "shionomeCapitalFlowToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "shionomeCapitalFlowDomainItems",
+      displayName: "shionomeCapitalFlowDomainItems",
+      pluralDisplayName: "shionomeCapitalFlowDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCapitalFlowBucket,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionIngestCapitalFlowObservation = defineCreateObjectAction({
   objectType: objCapitalFlowBucket,
   apiName: "ingest-capital-flow-observation",
   displayName: "Ingest Capital Flow Observation",
-  description: "Ingest a new capital-flow observation for a bucket, updating net flow amount, inflow concentration, and last observed timestamp.",
+  description: "Ingests a new capital-flow observation and updates the net flow, concentration, and crowding status of the target bucket.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    bucketCode: reqStr(),
+    bucketLabel: reqStr(),
     assetClass: reqStr(),
-    region: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDetectRotationPair = defineCreateObjectAction({
-  objectType: objRotationPair,
-  apiName: "detect-rotation-pair",
-  displayName: "Detect Rotation Pair",
-  description: "Create or update a rotation pair when capital movement between two buckets is detected and ranked.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    sourceBucketCode: reqStr(),
-    targetBucketCode: reqStr(),
-    flowMagnitude: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEvaluateRegimeObservation = defineCreateObjectAction({
-  objectType: objRegimeObservation,
-  apiName: "evaluate-regime-observation",
-  displayName: "Evaluate Regime Observation",
-  description: "Compute and record a new regime observation based on aggregate flow patterns across all buckets.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    regimeLabel: reqStr(),
-    regimeScore: reqDbl(),
-    dominantFlowDirection: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionGenerateNetworkPost = defineCreateObjectAction({
-  objectType: objNetworkPost,
-  apiName: "generate-network-post",
-  displayName: "Generate Network Post",
-  description: "Generate a dry-run social post narrating the current capital-flow picture from available observations.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    postText: reqStr(),
-    narrativeType: reqStr(),
-    referencedBucketCodes: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRefreshStockPyramid = defineCreateObjectAction({
-  objectType: objStockPyramid,
-  apiName: "refresh-stock-pyramid",
-  displayName: "Refresh Stock Pyramid",
-  description: "Recompute the stock pyramid snapshot reflecting current aggregate capital stocks across all buckets.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    totalStockAmount: reqDbl(),
-    largestBucketCode: reqStr(),
-    smallestBucketCode: reqStr(),
+    regionCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -444,13 +474,89 @@ export const actionUpdateFlowGraphEdge = defineCreateObjectAction({
   objectType: objFlowGraphEdge,
   apiName: "update-flow-graph-edge",
   displayName: "Update Flow Graph Edge",
-  description: "Create or update an edge in the capital-flow graph connecting two buckets with observed flow data.",
+  description: "Updates the flow magnitude, confidence score, and state of an existing flow graph edge between buckets.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    edgeId: reqStr(),
-    sourceBucketCode: reqStr(),
-    targetBucketCode: reqStr(),
+    sourceBucketId: reqStr(),
+    targetBucketId: reqStr(),
+    flowMagnitude: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDetectRotationPair = defineCreateObjectAction({
+  objectType: objRotationPair,
+  apiName: "detect-rotation-pair",
+  displayName: "Detect Rotation Pair",
+  description: "Analyzes flow graph edges to detect and rank capital rotation pairs (どこからどこへ) between asset-class buckets.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sourceBucketLabel: reqStr(),
+    targetBucketLabel: reqStr(),
+    rank: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEvaluateRegimeObservation = defineCreateObjectAction({
+  objectType: objRegimeObservation,
+  apiName: "evaluate-regime-observation",
+  displayName: "Evaluate Regime Observation",
+  description: "Evaluates aggregate flow patterns to classify the current market regime and compute crowding and diversity indices.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    regimeLabel: reqStr(),
+    observationWindow: reqStr(),
+    crowdingIndex: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRefreshStockPyramid = defineCreateObjectAction({
+  objectType: objStockPyramid,
+  apiName: "refresh-stock-pyramid",
+  displayName: "Refresh Stock Pyramid",
+  description: "Recalculates the hierarchical capital distribution across pyramid levels based on the latest bucket flow data.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    pyramidLevel: reqInt(),
+    layerLabel: reqStr(),
+    capitalWeight: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionGenerateNetworkPost = defineCreateObjectAction({
+  objectType: objNetworkPost,
+  apiName: "generate-network-post",
+  displayName: "Generate Network Post",
+  description: "Generates a dry-run social post narrating the aggregate capital-flow picture from the latest regime observation.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    postBody: reqStr(),
+    narrativeTone: reqStr(),
+    referencedBucketCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -11,20 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateFlowGraphEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    confidenceScore: {
+      displayName: 'ConfidenceScore';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    edgeId: {
-      displayName: 'EdgeId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    edgeType: {
-      displayName: 'EdgeType';
+    edgeState: {
+      displayName: 'EdgeState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -47,10 +53,16 @@ export namespace updateFlowGraphEdge {
       nullable: false;
       type: 'string';
     };
-    flowWeight: {
-      displayName: 'FlowWeight';
+    flowDirection: {
+      displayName: 'FlowDirection';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    flowMagnitude: {
+      displayName: 'FlowMagnitude';
+      multiplicity: false;
+      nullable: false;
       type: 'double';
     };
     governanceStatus: {
@@ -59,20 +71,26 @@ export namespace updateFlowGraphEdge {
       nullable: false;
       type: 'string';
     };
-    lastUpdatedAt: {
-      displayName: 'LastUpdatedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    sourceBucketCode: {
-      displayName: 'SourceBucketCode';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceBucketId: {
+      displayName: 'SourceBucketId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    targetBucketCode: {
-      displayName: 'TargetBucketCode';
+    targetBucketId: {
+      displayName: 'TargetBucketId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,14 +110,16 @@ export namespace updateFlowGraphEdge {
   };
 
   /**
-   * Create or update an edge in the capital-flow graph connecting two buckets with observed flow data.
+   * Updates the flow magnitude, confidence score, and state of an existing flow graph edge between buckets.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly edgeId: ActionParam.PrimitiveType<'string'>;
-
-    readonly edgeType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly edgeState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,15 +127,19 @@ export namespace updateFlowGraphEdge {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly flowWeight?: ActionParam.PrimitiveType<'double'> | null;
+    readonly flowDirection?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly flowMagnitude: ActionParam.PrimitiveType<'double'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastUpdatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceBucketCode: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly targetBucketCode: ActionParam.PrimitiveType<'string'>;
+    readonly sourceBucketId: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetBucketId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace updateFlowGraphEdge {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create or update an edge in the capital-flow graph connecting two buckets with observed flow data.
+     * Updates the flow magnitude, confidence score, and state of an existing flow graph edge between buckets.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateFlowGraphEdge.Params,
@@ -140,30 +164,33 @@ export namespace updateFlowGraphEdge {
 }
 
 /**
- * Create or update an edge in the capital-flow graph connecting two buckets with observed flow data.
+ * Updates the flow magnitude, confidence score, and state of an existing flow graph edge between buckets.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} edgeId
- * @param {ActionParam.PrimitiveType<"string">} [edgeType]
+ * @param {ActionParam.PrimitiveType<"string">} [edgeState]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"double">} [flowWeight]
+ * @param {ActionParam.PrimitiveType<"string">} [flowDirection]
+ * @param {ActionParam.PrimitiveType<"double">} flowMagnitude
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdatedAt]
- * @param {ActionParam.PrimitiveType<"string">} sourceBucketCode
- * @param {ActionParam.PrimitiveType<"string">} targetBucketCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceBucketId
+ * @param {ActionParam.PrimitiveType<"string">} targetBucketId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateFlowGraphEdge extends ActionDefinition<updateFlowGraphEdge.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateFlowGraphEdge';
-    description: 'Create or update an edge in the capital-flow graph connecting two buckets with observed flow data.';
+    description: 'Updates the flow magnitude, confidence score, and state of an existing flow graph edge between buckets.';
     displayName: 'Update Flow Graph Edge';
     modifiedEntities: {
       FlowGraphEdge: {

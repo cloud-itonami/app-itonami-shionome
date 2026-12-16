@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CapitalFlowBucket } from './CapitalFlowBucket.js';
+import type { FlowGraphEdge } from './FlowGraphEdge.js';
+import type { RegimeObservation } from './RegimeObservation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,37 +18,47 @@ import type {
 
 export namespace RotationPair {
   export type PropertyKeys =
-    | 'confidenceLevel'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'detectedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'firstDetectedAt'
-    | 'flowMagnitude'
     | 'governanceStatus'
-    | 'rankScore'
-    | 'sourceBucketCode'
-    | 'targetBucketCode'
+    | 'isConfirmed'
+    | 'ontologyVerificationState'
+    | 'rank'
+    | 'repositoryAnchorId'
+    | 'rotationStrength'
+    | 'sourceBucketLabel'
+    | 'targetBucketLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceOrTargetBucket: $SingleLinkAccessor<CapitalFlowBucket>;
+    readonly regimeObservations: RegimeObservation.ObjectSet;
+    readonly sourceEdge: $SingleLinkAccessor<FlowGraphEdge>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceLevel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidenceLevel: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DetectedAt'
+     */
+    readonly detectedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -69,39 +80,51 @@ export namespace RotationPair {
     /**
      *   property status: active
      *
-     *   display name: 'FirstDetectedAt'
-     */
-    readonly firstDetectedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FlowMagnitude'
-     */
-    readonly flowMagnitude: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RankScore'
+     *   display name: 'IsConfirmed'
      */
-    readonly rankScore: $PropType['double'] | undefined;
+    readonly isConfirmed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceBucketCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceBucketCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetBucketCode'
+     *   display name: 'Rank'
      */
-    readonly targetBucketCode: $PropType['string'] | undefined;
+    readonly rank: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RotationStrength'
+     */
+    readonly rotationStrength: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceBucketLabel'
+     */
+    readonly sourceBucketLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetBucketLabel'
+     */
+    readonly targetBucketLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +167,7 @@ export interface RotationPair extends $ObjectTypeDefinition {
     strictProps: RotationPair.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RotationPair';
-    description: 'A ranked pair of buckets representing observed capital movement from one bucket to another (どこからどこへ).';
+    description: 'A ranked pair of buckets representing a detected capital rotation (どこからどこへ — from where to where).';
     displayName: 'Rotation Pair';
     icon: {
       type: 'blueprint';
@@ -153,13 +176,14 @@ export interface RotationPair extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceOrTargetBucket: $ObjectMetadata.Link<CapitalFlowBucket, false>;
+      regimeObservations: $ObjectMetadata.Link<RegimeObservation, true>;
+      sourceEdge: $ObjectMetadata.Link<FlowGraphEdge, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,15 +192,21 @@ export interface RotationPair extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceLevel'
+       *   display name: 'CanonicalTargetId'
        */
-      confidenceLevel: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DetectedAt'
+       */
+      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,39 +228,51 @@ export interface RotationPair extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstDetectedAt'
-       */
-      firstDetectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FlowMagnitude'
-       */
-      flowMagnitude: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RankScore'
+       *   display name: 'IsConfirmed'
        */
-      rankScore: $PropertyDef<'double', 'nullable', 'single'>;
+      isConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceBucketCode'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceBucketCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetBucketCode'
+       *   display name: 'Rank'
        */
-      targetBucketCode: $PropertyDef<'string', 'nullable', 'single'>;
+      rank: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RotationStrength'
+       */
+      rotationStrength: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceBucketLabel'
+       */
+      sourceBucketLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetBucketLabel'
+       */
+      targetBucketLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

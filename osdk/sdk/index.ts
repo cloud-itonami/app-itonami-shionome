@@ -14,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CapitalFlowBucket,
   FlowGraphEdge,
+  RepositoryAnchor,
   NetworkPost,
+  SekaiShushuDomain,
   RegimeObservation,
   RotationPair,
   StockPyramid,

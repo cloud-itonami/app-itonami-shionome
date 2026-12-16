@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CapitalFlowBucket } from './CapitalFlowBucket.js';
+import type { RotationPair } from './RotationPair.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +18,41 @@ import type {
 
 export namespace FlowGraphEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'confidenceScore'
     | 'createdAt'
-    | 'edgeId'
-    | 'edgeType'
+    | 'edgeState'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'flowWeight'
+    | 'flowDirection'
+    | 'flowMagnitude'
     | 'governanceStatus'
-    | 'lastUpdatedAt'
-    | 'sourceBucketCode'
-    | 'targetBucketCode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceBucketId'
+    | 'targetBucketId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly connectedBuckets: CapitalFlowBucket.ObjectSet;
+    readonly rotationPairs: RotationPair.ObjectSet;
+    readonly sourceBucket: $SingleLinkAccessor<CapitalFlowBucket>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfidenceScore'
+     */
+    readonly confidenceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -45,15 +62,9 @@ export namespace FlowGraphEdge {
     /**
      *   property status: active
      *
-     *   display name: 'EdgeId'
+     *   display name: 'EdgeState'
      */
-    readonly edgeId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EdgeType'
-     */
-    readonly edgeType: $PropType['string'] | undefined;
+    readonly edgeState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,9 +86,15 @@ export namespace FlowGraphEdge {
     /**
      *   property status: active
      *
-     *   display name: 'FlowWeight'
+     *   display name: 'FlowDirection'
      */
-    readonly flowWeight: $PropType['double'] | undefined;
+    readonly flowDirection: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FlowMagnitude'
+     */
+    readonly flowMagnitude: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +104,27 @@ export namespace FlowGraphEdge {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdatedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUpdatedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceBucketCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceBucketCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetBucketCode'
+     *   display name: 'SourceBucketId'
      */
-    readonly targetBucketCode: $PropType['string'] | undefined;
+    readonly sourceBucketId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetBucketId'
+     */
+    readonly targetBucketId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +167,7 @@ export interface FlowGraphEdge extends $ObjectTypeDefinition {
     strictProps: FlowGraphEdge.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FlowGraphEdge';
-    description: 'An edge in the capital-flow graph connecting two buckets, carrying observed flow data and metadata.';
+    description: 'A directed edge in the capital-flow graph representing observed movement of capital between two buckets.';
     displayName: 'Flow Graph Edge';
     icon: {
       type: 'blueprint';
@@ -153,18 +176,31 @@ export interface FlowGraphEdge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      connectedBuckets: $ObjectMetadata.Link<CapitalFlowBucket, true>;
+      rotationPairs: $ObjectMetadata.Link<RotationPair, true>;
+      sourceBucket: $ObjectMetadata.Link<CapitalFlowBucket, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfidenceScore'
+       */
+      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -174,15 +210,9 @@ export interface FlowGraphEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EdgeId'
+       *   display name: 'EdgeState'
        */
-      edgeId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EdgeType'
-       */
-      edgeType: $PropertyDef<'string', 'nullable', 'single'>;
+      edgeState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,9 +234,15 @@ export interface FlowGraphEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlowWeight'
+       *   display name: 'FlowDirection'
        */
-      flowWeight: $PropertyDef<'double', 'nullable', 'single'>;
+      flowDirection: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FlowMagnitude'
+       */
+      flowMagnitude: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +252,27 @@ export interface FlowGraphEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdatedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUpdatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceBucketCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceBucketCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetBucketCode'
+       *   display name: 'SourceBucketId'
        */
-      targetBucketCode: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceBucketId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetBucketId'
+       */
+      targetBucketId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

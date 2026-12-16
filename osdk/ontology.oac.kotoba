@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.shionomecapitalflowobservatory.ontology
+(ontology cloud.itonami.shionomecapitalflow.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-shionome")
-  (:iri-base "https://itonami.cloud/ns/shionome-capital-flow-observatory#")
+  (:iri-base "https://itonami.cloud/ns/shionome-capital-flow#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :shionome-capital-flow-observatory/CapitalFlowBucket
+  (class :shionome-capital-flow/CapitalFlowBucket
     (:extends [:kotoba/Resource])
-    (:implements [:shionome-capital-flow-observatory/DomainGovernedArtifact])
-    (:primary-key :shionome-capital-flow-observatory/entityId)
-    (:required [:shionome-capital-flow-observatory/entityId :shionome-capital-flow-observatory/bucketCode :shionome-capital-flow-observatory/assetClass :shionome-capital-flow-observatory/region :shionome-capital-flow-observatory/netFlowAmount :shionome-capital-flow-observatory/inflowConcentration :shionome-capital-flow-observatory/lastObservedAt])
-    (:invariant "Every bucket must have a unique bucketCode and a valid assetClass from the defined enumeration; netFlowAmount must be non-null.")
-    (:meaning "Node in the capital-flow graph representing a single asset-class or region bucket"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shionome-capital-flow/entityId)
+    (:required [:shionome-capital-flow/entityId :shionome-capital-flow/bucketLabel :shionome-capital-flow/assetClass :shionome-capital-flow/regionCode :shionome-capital-flow/netFlowAmount :shionome-capital-flow/inflowConcentration :shionome-capital-flow/isCrowded])
+    (:invariant "netFlowAmount must be non-null; isCrowded must be consistent with inflowConcentration exceeding the crowding threshold.")
+    (:meaning "Observation target — a named asset-class or region bucket that receives or emits capital flow."))
 
-  (class :shionome-capital-flow-observatory/RotationPair
+  (class :shionome-capital-flow/FlowGraphEdge
     (:extends [:kotoba/Resource])
-    (:implements [:shionome-capital-flow-observatory/DomainGovernedArtifact])
-    (:primary-key :shionome-capital-flow-observatory/entityId)
-    (:required [:shionome-capital-flow-observatory/entityId :shionome-capital-flow-observatory/sourceBucketCode :shionome-capital-flow-observatory/targetBucketCode :shionome-capital-flow-observatory/flowMagnitude :shionome-capital-flow-observatory/rankScore :shionome-capital-flow-observatory/confidenceLevel :shionome-capital-flow-observatory/firstDetectedAt])
-    (:invariant "sourceBucketCode and targetBucketCode must differ; confidenceLevel must be in [0.0, 1.0]; rankScore must be non-negative.")
-    (:meaning "Directed edge in the flow-graph representing observed capital movement between two buckets"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shionome-capital-flow/entityId)
+    (:required [:shionome-capital-flow/entityId :shionome-capital-flow/sourceBucketId :shionome-capital-flow/targetBucketId :shionome-capital-flow/flowMagnitude :shionome-capital-flow/flowDirection :shionome-capital-flow/confidenceScore :shionome-capital-flow/edgeState])
+    (:invariant "sourceBucketId and targetBucketId must reference distinct CapitalFlowBucket entities; confidenceScore must be in [0.0, 1.0].")
+    (:meaning "Directed relationship — represents observed capital movement between two buckets in the flow graph."))
 
-  (class :shionome-capital-flow-observatory/RegimeObservation
+  (class :shionome-capital-flow/RotationPair
     (:extends [:kotoba/Resource])
-    (:implements [:shionome-capital-flow-observatory/DomainGovernedArtifact])
-    (:primary-key :shionome-capital-flow-observatory/entityId)
-    (:required [:shionome-capital-flow-observatory/entityId :shionome-capital-flow-observatory/regimeLabel :shionome-capital-flow-observatory/regimeScore :shionome-capital-flow-observatory/dominantFlowDirection :shionome-capital-flow-observatory/crowdingIndex :shionome-capital-flow-observatory/observedAt :shionome-capital-flow-observatory/isTransitioning])
-    (:invariant "regimeScore must be non-null; crowdingIndex must be in [0.0, 1.0]; observedAt must be a valid timestamp.")
-    (:meaning "Aggregate market regime derived from cross-bucket flow patterns"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shionome-capital-flow/entityId)
+    (:required [:shionome-capital-flow/entityId :shionome-capital-flow/sourceBucketLabel :shionome-capital-flow/targetBucketLabel :shionome-capital-flow/rank :shionome-capital-flow/rotationStrength :shionome-capital-flow/isConfirmed :shionome-capital-flow/detectedAt])
+    (:invariant "rank must be a positive integer; isConfirmed must be false until at least two observations support the rotation.")
+    (:meaning "Ranked detection — identifies a capital rotation from one bucket to another with a strength score."))
 
-  (class :shionome-capital-flow-observatory/NetworkPost
+  (class :shionome-capital-flow/RegimeObservation
     (:extends [:kotoba/Resource])
-    (:implements [:shionome-capital-flow-observatory/DomainGovernedArtifact])
-    (:primary-key :shionome-capital-flow-observatory/entityId)
-    (:required [:shionome-capital-flow-observatory/entityId :shionome-capital-flow-observatory/postText :shionome-capital-flow-observatory/narrativeType :shionome-capital-flow-observatory/referencedBucketCodes :shionome-capital-flow-observatory/generatedAt :shionome-capital-flow-observatory/isPublished :shionome-capital-flow-observatory/engagementScore])
-    (:invariant "isPublished must always be false (dry-run only); postText must be non-empty; generatedAt must precede any reference to future data.")
-    (:meaning "Dry-run narrative artifact describing the aggregate capital-flow picture"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shionome-capital-flow/entityId)
+    (:required [:shionome-capital-flow/entityId :shionome-capital-flow/regimeLabel :shionome-capital-flow/observationWindow :shionome-capital-flow/crowdingIndex :shionome-capital-flow/flowDiversity :shionome-capital-flow/isTransition :shionome-capital-flow/observedAt])
+    (:invariant "crowdingIndex and flowDiversity must be non-null; isTransition must be true only when regimeLabel is 'transition'.")
+    (:meaning "Aggregate classification — classifies the current market regime from cross-bucket flow patterns."))
 
-  (class :shionome-capital-flow-observatory/StockPyramid
+  (class :shionome-capital-flow/StockPyramid
     (:extends [:kotoba/Resource])
-    (:implements [:shionome-capital-flow-observatory/DomainGovernedArtifact])
-    (:primary-key :shionome-capital-flow-observatory/entityId)
-    (:required [:shionome-capital-flow-observatory/entityId :shionome-capital-flow-observatory/totalStockAmount :shionome-capital-flow-observatory/largestBucketCode :shionome-capital-flow-observatory/smallestBucketCode :shionome-capital-flow-observatory/pyramidRatio :shionome-capital-flow-observatory/snapshotAt :shionome-capital-flow-observatory/isStale])
-    (:invariant "totalStockAmount must be non-negative; pyramidRatio must be non-negative; snapshotAt must be a valid timestamp.")
-    (:meaning "Aggregate sizing view of total capital stocks across all buckets"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shionome-capital-flow/entityId)
+    (:required [:shionome-capital-flow/entityId :shionome-capital-flow/pyramidLevel :shionome-capital-flow/layerLabel :shionome-capital-flow/capitalWeight :shionome-capital-flow/isApex :shionome-capital-flow/refreshedAt])
+    (:invariant "pyramidLevel must be >= 1; exactly one layer per pyramid must have isApex set to true.")
+    (:meaning "Hierarchical distribution — represents the layered capital distribution across asset classes."))
 
-  (class :shionome-capital-flow-observatory/FlowGraphEdge
+  (class :shionome-capital-flow/NetworkPost
     (:extends [:kotoba/Resource])
-    (:implements [:shionome-capital-flow-observatory/DomainGovernedArtifact])
-    (:primary-key :shionome-capital-flow-observatory/entityId)
-    (:required [:shionome-capital-flow-observatory/entityId :shionome-capital-flow-observatory/edgeId :shionome-capital-flow-observatory/sourceBucketCode :shionome-capital-flow-observatory/targetBucketCode :shionome-capital-flow-observatory/flowWeight :shionome-capital-flow-observatory/edgeType :shionome-capital-flow-observatory/lastUpdatedAt])
-    (:invariant "sourceBucketCode and targetBucketCode must differ; flowWeight must be non-negative; edgeType must be from the defined enumeration.")
-    (:meaning "Directed edge in the flow-graph carrying observed flow weight between two buckets"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shionome-capital-flow/entityId)
+    (:required [:shionome-capital-flow/entityId :shionome-capital-flow/postBody :shionome-capital-flow/narrativeTone :shionome-capital-flow/referencedBucketCount :shionome-capital-flow/isDryRun :shionome-capital-flow/generatedAt])
+    (:invariant "isDryRun must always be true; postBody must be non-empty; referencedBucketCount must be >= 0.")
+    (:meaning "Narrative artifact — a dry-run social post describing the aggregate capital-flow picture."))
 
-  (relation :shionome-capital-flow-observatory/bucketHasRotationPair
-    (:from :shionome-capital-flow-observatory/CapitalFlowBucket)
-    (:to :shionome-capital-flow-observatory/RotationPair)
-    (:foreign-key :shionome-capital-flow-observatory/entityId))
+  (relation :shionome-capital-flow/bucketOutflowEdge
+    (:from :shionome-capital-flow/CapitalFlowBucket)
+    (:to :shionome-capital-flow/FlowGraphEdge)
+    (:foreign-key :shionome-capital-flow/entityId))
 
-  (relation :shionome-capital-flow-observatory/regimeObservesBuckets
-    (:from :shionome-capital-flow-observatory/RegimeObservation)
-    (:to :shionome-capital-flow-observatory/CapitalFlowBucket)
-    (:foreign-key :shionome-capital-flow-observatory/entityId))
+  (relation :shionome-capital-flow/edgeRotationPair
+    (:from :shionome-capital-flow/FlowGraphEdge)
+    (:to :shionome-capital-flow/RotationPair)
+    (:foreign-key :shionome-capital-flow/entityId))
 
-  (relation :shionome-capital-flow-observatory/networkPostReferencesBucket
-    (:from :shionome-capital-flow-observatory/NetworkPost)
-    (:to :shionome-capital-flow-observatory/CapitalFlowBucket)
-    (:foreign-key :shionome-capital-flow-observatory/entityId))
+  (relation :shionome-capital-flow/rotationRegimeObservation
+    (:from :shionome-capital-flow/RotationPair)
+    (:to :shionome-capital-flow/RegimeObservation)
+    (:foreign-key :shionome-capital-flow/entityId))
 
-  (relation :shionome-capital-flow-observatory/flowGraphEdgeConnectsBuckets
-    (:from :shionome-capital-flow-observatory/FlowGraphEdge)
-    (:to :shionome-capital-flow-observatory/CapitalFlowBucket)
-    (:foreign-key :shionome-capital-flow-observatory/entityId))
+  (relation :shionome-capital-flow/bucketPyramidLayer
+    (:from :shionome-capital-flow/CapitalFlowBucket)
+    (:to :shionome-capital-flow/StockPyramid)
+    (:foreign-key :shionome-capital-flow/entityId))
 
-  (relation :shionome-capital-flow-observatory/stockPyramidCoversBuckets
-    (:from :shionome-capital-flow-observatory/StockPyramid)
-    (:to :shionome-capital-flow-observatory/CapitalFlowBucket)
-    (:foreign-key :shionome-capital-flow-observatory/entityId))
+  (relation :shionome-capital-flow/regimeNetworkPost
+    (:from :shionome-capital-flow/RegimeObservation)
+    (:to :shionome-capital-flow/NetworkPost)
+    (:foreign-key :shionome-capital-flow/entityId))
 
-  (action :shionome-capital-flow-observatory/ingest-capital-flow-observation
-    (:target :shionome-capital-flow-observatory/CapitalFlowBucket)
+  (cross-relation :shionome-capital-flow/shionomeCapitalFlowToRepositoryAnchor
+    (:from :shionome-capital-flow/CapitalFlowBucket)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :shionome-capital-flow/repositoryAnchorId))
+
+  (cross-relation :shionome-capital-flow/shionomeCapitalFlowToCanonicalParent
+    (:from :shionome-capital-flow/CapitalFlowBucket)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :shionome-capital-flow/canonicalTargetId))
+
+  (action :shionome-capital-flow/ingest-capital-flow-observation
+    (:target :shionome-capital-flow/CapitalFlowBucket)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Ingest a new capital-flow observation for a bucket, updating net flow amount, inflow concentration, and last observed timestamp."))
+    (:meaning "Ingests a new capital-flow observation and updates the net flow, concentration, and crowding status of the target bucket."))
 
-  (action :shionome-capital-flow-observatory/detect-rotation-pair
-    (:target :shionome-capital-flow-observatory/RotationPair)
+  (action :shionome-capital-flow/update-flow-graph-edge
+    (:target :shionome-capital-flow/FlowGraphEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create or update a rotation pair when capital movement between two buckets is detected and ranked."))
+    (:meaning "Updates the flow magnitude, confidence score, and state of an existing flow graph edge between buckets."))
 
-  (action :shionome-capital-flow-observatory/evaluate-regime-observation
-    (:target :shionome-capital-flow-observatory/RegimeObservation)
+  (action :shionome-capital-flow/detect-rotation-pair
+    (:target :shionome-capital-flow/RotationPair)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Compute and record a new regime observation based on aggregate flow patterns across all buckets."))
+    (:meaning "Analyzes flow graph edges to detect and rank capital rotation pairs (どこからどこへ) between asset-class buckets."))
 
-  (action :shionome-capital-flow-observatory/generate-network-post
-    (:target :shionome-capital-flow-observatory/NetworkPost)
+  (action :shionome-capital-flow/evaluate-regime-observation
+    (:target :shionome-capital-flow/RegimeObservation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Generate a dry-run social post narrating the current capital-flow picture from available observations."))
+    (:meaning "Evaluates aggregate flow patterns to classify the current market regime and compute crowding and diversity indices."))
 
-  (action :shionome-capital-flow-observatory/refresh-stock-pyramid
-    (:target :shionome-capital-flow-observatory/StockPyramid)
+  (action :shionome-capital-flow/refresh-stock-pyramid
+    (:target :shionome-capital-flow/StockPyramid)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Recompute the stock pyramid snapshot reflecting current aggregate capital stocks across all buckets."))
+    (:meaning "Recalculates the hierarchical capital distribution across pyramid levels based on the latest bucket flow data."))
 
-  (action :shionome-capital-flow-observatory/update-flow-graph-edge
-    (:target :shionome-capital-flow-observatory/FlowGraphEdge)
+  (action :shionome-capital-flow/generate-network-post
+    (:target :shionome-capital-flow/NetworkPost)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create or update an edge in the capital-flow graph connecting two buckets with observed flow data."))
+    (:meaning "Generates a dry-run social post narrating the aggregate capital-flow picture from the latest regime observation."))
 
 )

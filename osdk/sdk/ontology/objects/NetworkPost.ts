@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CapitalFlowBucket } from './CapitalFlowBucket.js';
+import type { RegimeObservation } from './RegimeObservation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +17,33 @@ import type {
 
 export namespace NetworkPost {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'engagementScore'
     | 'entityId'
     | 'executionMode'
     | 'generatedAt'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'narrativeType'
-    | 'postText'
-    | 'referencedBucketCodes'
+    | 'isDryRun'
+    | 'narrativeTone'
+    | 'ontologyVerificationState'
+    | 'postBody'
+    | 'referencedBucketCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencedBuckets: CapitalFlowBucket.ObjectSet;
+    readonly sourceRegimeObservation: $SingleLinkAccessor<RegimeObservation>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,12 +56,6 @@ export namespace NetworkPost {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EngagementScore'
-     */
-    readonly engagementScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +83,39 @@ export namespace NetworkPost {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'IsDryRun'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly isDryRun: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NarrativeType'
+     *   display name: 'NarrativeTone'
      */
-    readonly narrativeType: $PropType['string'] | undefined;
+    readonly narrativeTone: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostText'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly postText: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReferencedBucketCodes'
+     *   display name: 'PostBody'
      */
-    readonly referencedBucketCodes: $PropType['string'] | undefined;
+    readonly postBody: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReferencedBucketCount'
+     */
+    readonly referencedBucketCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -153,18 +167,24 @@ export interface NetworkPost extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencedBuckets: $ObjectMetadata.Link<CapitalFlowBucket, true>;
+      sourceRegimeObservation: $ObjectMetadata.Link<RegimeObservation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,12 +197,6 @@ export interface NetworkPost extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EngagementScore'
-       */
-      engagementScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +224,39 @@ export interface NetworkPost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'IsDryRun'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDryRun: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NarrativeType'
+       *   display name: 'NarrativeTone'
        */
-      narrativeType: $PropertyDef<'string', 'nullable', 'single'>;
+      narrativeTone: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostText'
+       *   display name: 'OntologyVerificationState'
        */
-      postText: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReferencedBucketCodes'
+       *   display name: 'PostBody'
        */
-      referencedBucketCodes: $PropertyDef<'string', 'nullable', 'single'>;
+      postBody: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReferencedBucketCount'
+       */
+      referencedBucketCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

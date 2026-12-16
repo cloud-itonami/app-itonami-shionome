@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace detectRotationPair {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    confidenceLevel: {
-      displayName: 'ConfidenceLevel';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    detectedAt: {
+      displayName: 'DetectedAt';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -41,38 +47,50 @@ export namespace detectRotationPair {
       nullable: false;
       type: 'string';
     };
-    firstDetectedAt: {
-      displayName: 'FirstDetectedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    flowMagnitude: {
-      displayName: 'FlowMagnitude';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    rankScore: {
-      displayName: 'RankScore';
+    isConfirmed: {
+      displayName: 'IsConfirmed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rank: {
+      displayName: 'Rank';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rotationStrength: {
+      displayName: 'RotationStrength';
       multiplicity: false;
       nullable: true;
       type: 'double';
     };
-    sourceBucketCode: {
-      displayName: 'SourceBucketCode';
+    sourceBucketLabel: {
+      displayName: 'SourceBucketLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    targetBucketCode: {
-      displayName: 'TargetBucketCode';
+    targetBucketLabel: {
+      displayName: 'TargetBucketLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,12 +110,14 @@ export namespace detectRotationPair {
   };
 
   /**
-   * Create or update a rotation pair when capital movement between two buckets is detected and ranked.
+   * Analyzes flow graph edges to detect and rank capital rotation pairs (どこからどこへ) between asset-class buckets.
    */
   export interface Params {
-    readonly confidenceLevel?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly detectedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,17 +125,21 @@ export namespace detectRotationPair {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly firstDetectedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly flowMagnitude: ActionParam.PrimitiveType<'double'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly rankScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly isConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceBucketCode: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly targetBucketCode: ActionParam.PrimitiveType<'string'>;
+    readonly rank: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rotationStrength?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly sourceBucketLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetBucketLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace detectRotationPair {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create or update a rotation pair when capital movement between two buckets is detected and ranked.
+     * Analyzes flow graph edges to detect and rank capital rotation pairs (どこからどこへ) between asset-class buckets.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: detectRotationPair.Params,
@@ -140,30 +164,33 @@ export namespace detectRotationPair {
 }
 
 /**
- * Create or update a rotation pair when capital movement between two buckets is detected and ranked.
+ * Analyzes flow graph edges to detect and rank capital rotation pairs (どこからどこへ) between asset-class buckets.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [confidenceLevel]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [detectedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [firstDetectedAt]
- * @param {ActionParam.PrimitiveType<"double">} flowMagnitude
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [rankScore]
- * @param {ActionParam.PrimitiveType<"string">} sourceBucketCode
- * @param {ActionParam.PrimitiveType<"string">} targetBucketCode
+ * @param {ActionParam.PrimitiveType<"boolean">} [isConfirmed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} rank
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [rotationStrength]
+ * @param {ActionParam.PrimitiveType<"string">} sourceBucketLabel
+ * @param {ActionParam.PrimitiveType<"string">} targetBucketLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface detectRotationPair extends ActionDefinition<detectRotationPair.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'detectRotationPair';
-    description: 'Create or update a rotation pair when capital movement between two buckets is detected and ranked.';
+    description: 'Analyzes flow graph edges to detect and rank capital rotation pairs (どこからどこへ) between asset-class buckets.';
     displayName: 'Detect Rotation Pair';
     modifiedEntities: {
       RotationPair: {

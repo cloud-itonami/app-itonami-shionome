@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateNetworkPost {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace generateNetworkPost {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    engagementScore: {
-      displayName: 'EngagementScore';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     entityId: {
       displayName: 'EntityId';
@@ -53,28 +53,40 @@ export namespace generateNetworkPost {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    isDryRun: {
+      displayName: 'IsDryRun';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    narrativeType: {
-      displayName: 'NarrativeType';
+    narrativeTone: {
+      displayName: 'NarrativeTone';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    postText: {
-      displayName: 'PostText';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    postBody: {
+      displayName: 'PostBody';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    referencedBucketCodes: {
-      displayName: 'ReferencedBucketCodes';
+    referencedBucketCount: {
+      displayName: 'ReferencedBucketCount';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,14 +104,14 @@ export namespace generateNetworkPost {
   };
 
   /**
-   * Generate a dry-run social post narrating the current capital-flow picture from available observations.
+   * Generates a dry-run social post narrating the aggregate capital-flow picture from the latest regime observation.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly engagementScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -109,13 +121,17 @@ export namespace generateNetworkPost {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDryRun?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly narrativeType: ActionParam.PrimitiveType<'string'>;
+    readonly narrativeTone: ActionParam.PrimitiveType<'string'>;
 
-    readonly postText: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly referencedBucketCodes: ActionParam.PrimitiveType<'string'>;
+    readonly postBody: ActionParam.PrimitiveType<'string'>;
+
+    readonly referencedBucketCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace generateNetworkPost {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Generate a dry-run social post narrating the current capital-flow picture from available observations.
+     * Generates a dry-run social post narrating the aggregate capital-flow picture from the latest regime observation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateNetworkPost.Params,
@@ -140,30 +156,32 @@ export namespace generateNetworkPost {
 }
 
 /**
- * Generate a dry-run social post narrating the current capital-flow picture from available observations.
+ * Generates a dry-run social post narrating the aggregate capital-flow picture from the latest regime observation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"double">} [engagementScore]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} narrativeType
- * @param {ActionParam.PrimitiveType<"string">} postText
- * @param {ActionParam.PrimitiveType<"string">} referencedBucketCodes
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDryRun]
+ * @param {ActionParam.PrimitiveType<"string">} narrativeTone
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} postBody
+ * @param {ActionParam.PrimitiveType<"integer">} referencedBucketCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateNetworkPost extends ActionDefinition<generateNetworkPost.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateNetworkPost';
-    description: 'Generate a dry-run social post narrating the current capital-flow picture from available observations.';
+    description: 'Generates a dry-run social post narrating the aggregate capital-flow picture from the latest regime observation.';
     displayName: 'Generate Network Post';
     modifiedEntities: {
       NetworkPost: {
